@@ -61,31 +61,29 @@ libvirt_kvm_cpu_model: host-model
 
 ### libvirt_kvm_disk_cache
 
-libvirt disk cache mode (e.g. none, writeback, writethrough). "none" (O_DIRECT, no host page
-cache) is the safest default but makes the heavy sequential I/O of a CoreOS install
-(install-to-disk, then the machine-config-daemon OS rebase) significantly slower, especially on
-an LVM-backed disk under I/O contention. "writeback" uses the host page cache and is markedly
-faster for these training lab VMs, at the cost of possible data loss on a host crash/power loss -
-an acceptable trade-off for disposable lab clusters, not for anything meant to survive a host
-failure.
+libvirt disk cache mode (none, directsync, writeback, writethrough). "none" (O_DIRECT, no host
+page cache) gives the lowest latency and honest fsync on an SSD/NVMe-backed volume group (etcd
+relies on it) and keeps host RAM free; guest flushes reach the disk. On a slow or saturated
+rotational disk, "writeback" (host page cache) makes the heavy sequential I/O of a CoreOS install
+markedly faster, at the cost of possible data loss on a host crash/power loss - set it together
+with libvirt_kvm_disk_io: threads.
 
 #### Default value
 
 ```YAML
-libvirt_kvm_disk_cache: writeback
+libvirt_kvm_disk_cache: none
 ```
 
 ### libvirt_kvm_disk_io
 
-libvirt disk I/O backend (native or threads). virt-install defaults virtio-blk disks to "native"
-(Linux AIO), which only works with cache=none or cache=directsync - it refuses to start with
-cache=writeback/writethrough. "threads" is required here to pair with libvirt_kvm_disk_cache's
-writeback default.
+libvirt disk I/O backend (native or threads). "native" (Linux AIO) pairs with cache=none or
+cache=directsync and suits a raw LVM block device. libvirt refuses to start a VM with io=native
+and cache=writeback/writethrough: use "threads" with those cache modes.
 
 #### Default value
 
 ```YAML
-libvirt_kvm_disk_io: threads
+libvirt_kvm_disk_io: native
 ```
 
 ### libvirt_kvm_disk_size
