@@ -10,3 +10,26 @@
     state: directory
     path: "{{ awx_workdir }}"
     mode: "0755"
+
+# Le profil AppArmor de l'hôte pour rsyslogd s'applique aussi au rsyslogd du
+# conteneur AWX (même chemin) et lui interdit de lire /var/lib/awx/rsyslog.
+- name: Check rsyslogd AppArmor profile
+  ansible.builtin.stat:
+    path: /etc/apparmor.d/usr.sbin.rsyslogd
+  register: awx_apparmor_rsyslogd
+
+- name: Disable rsyslogd AppArmor profile
+  when: awx_apparmor_rsyslogd.stat.exists
+  become: true
+  block:
+    - name: Link rsyslogd AppArmor profile into disable directory
+      ansible.builtin.file:
+        src: /etc/apparmor.d/usr.sbin.rsyslogd
+        dest: /etc/apparmor.d/disable/usr.sbin.rsyslogd
+        state: link
+      register: awx_apparmor_rsyslogd_link
+
+    - name: Unload rsyslogd AppArmor profile
+      ansible.builtin.command: apparmor_parser -R /etc/apparmor.d/usr.sbin.rsyslogd
+      when: awx_apparmor_rsyslogd_link.changed  # noqa: no-handler (doit s'exécuter avant l'installation d'AWX)
+      changed_when: true
