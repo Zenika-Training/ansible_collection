@@ -33,7 +33,7 @@
   community.crypto.openssh_keypair:
     mode: "0600"
     path: "{{ git_server_ssh_key }}"
-    type: "ecdsa"
+    type: "{{ git_server_ssh_key_type }}"
 - name: Get ssh key
   ansible.builtin.slurp:
     src: "{{ git_server_ssh_key }}.pub"

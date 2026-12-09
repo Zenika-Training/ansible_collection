@@ -12,6 +12,7 @@ Configuration d'un serveur Git
   - [git_server_path](#git_server_path)
   - [git_server_repos](#git_server_repos)
   - [git_server_ssh_key](#git_server_ssh_key)
+  - [git_server_ssh_key_type](#git_server_ssh_key_type)
   - [git_server_user](#git_server_user)
 - [Dependencies](#dependencies)
 - [License](#license)
@@ -70,7 +71,15 @@ git_server_repos: []
 #### Default value
 
 ```YAML
-git_server_ssh_key: ~/.ssh/id_ecdsa
+git_server_ssh_key: ~/.ssh/id_ed25519
+```
+
+### git_server_ssh_key_type
+
+#### Default value
+
+```YAML
+git_server_ssh_key_type: ed25519
 ```
 
 ### git_server_user
