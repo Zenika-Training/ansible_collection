@@ -12,6 +12,9 @@ if ! ansible-galaxy collection list 2>/dev/null | grep -q "zenika\.training"; th
     exit 1
 fi
 
+# ansible-core importe cryptography.dsa à chaque exécution : l'avertissement est sans effet pour les stagiaires
+export PYTHONWARNINGS="${PYTHONWARNINGS:+$PYTHONWARNINGS,}ignore:DSA is deprecated"
+
 ANSIBLE_CFG="/usr/local/share/zenika/grade/ansible.cfg"
 VARS_DIR="$HOME/.hidden/solutions/grades/vars"
 
